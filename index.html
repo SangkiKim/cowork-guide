@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Cowork 研修資料</title>
+<style>
+  :root{
+    --bg:#F7F4EF; --ink:#1F1E1C; --muted:#6B6A63;
+    --accent:#D97757; --accent-dark:#C25A3A; --card:#FFFFFF;
+    --line:#E5DFD5; --soft:#FBEFE8; --ok:#3C8C5A; --blue:#3A6EA5;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); overflow:hidden;
+  }
+  #deck{height:100vh;width:100vw;position:relative}
+  .slide{
+    position:absolute;inset:0;display:none;flex-direction:column;
+    padding:6vh 8vw;opacity:0;transition:opacity .35s ease;
+    overflow-y:auto;
+  }
+  .slide.active{display:flex;opacity:1}
+  .kicker{color:var(--accent);font-weight:700;font-size:1rem;letter-spacing:.08em;margin-bottom:.6rem}
+  h1{font-size:3.4rem;line-height:1.12;font-weight:800;letter-spacing:-.01em}
+  h2{font-size:2.3rem;line-height:1.2;font-weight:800;margin-bottom:1.6rem}
+  p{font-size:1.25rem;line-height:1.7;color:#34322E}
+  .lead{font-size:1.5rem;line-height:1.65;max-width:60ch;color:#34322E}
+  .muted{color:var(--muted)}
+  .center{justify-content:center}
+  .badge{display:inline-block;background:var(--soft);color:var(--accent-dark);
+    padding:.35rem .9rem;border-radius:999px;font-weight:700;font-size:.95rem;margin-bottom:1.4rem}
+  .grid{display:grid;gap:1.1rem;margin-top:.6rem}
+  .grid.cols-2{grid-template-columns:1fr 1fr}
+  .grid.cols-3{grid-template-columns:repeat(3,1fr)}
+  .grid.cols-4{grid-template-columns:repeat(4,1fr)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:1.4rem 1.5rem;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  .card h3{font-size:1.25rem;margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem}
+  .card p{font-size:1.05rem;line-height:1.55;color:#4A473F}
+  .num{display:inline-flex;align-items:center;justify-content:center;
+    width:2rem;height:2rem;border-radius:8px;background:var(--accent);color:#fff;
+    font-weight:800;font-size:1rem;flex:0 0 auto}
+  .ico{font-size:1.5rem}
+  .vs{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;margin-top:1rem}
+  .vs .card.b{border:2px solid var(--accent)}
+  .vs h3{font-size:1.3rem}
+  .vs ul{margin:.6rem 0 0 1.1rem}
+  .vs li{font-size:1.05rem;line-height:1.7;color:#4A473F}
+  ul.clean{list-style:none;margin-top:1rem}
+  ul.clean li{font-size:1.2rem;line-height:1.5;padding:.7rem 0;border-bottom:1px solid var(--line);
+    display:flex;gap:.8rem;align-items:flex-start}
+  ul.clean li .num{margin-top:.1rem}
+  .flow{display:flex;flex-direction:column;gap:.7rem;margin-top:1rem}
+  .step{display:flex;gap:1rem;align-items:flex-start;background:var(--card);
+    border:1px solid var(--line);border-radius:14px;padding:1rem 1.2rem}
+  .step .t{font-weight:700;font-size:1.1rem;margin-bottom:.2rem}
+  .step .d{font-size:1rem;color:#5A574F;line-height:1.5}
+  .tag{display:inline-block;font-size:.8rem;font-weight:700;padding:.15rem .55rem;border-radius:6px;
+    background:var(--soft);color:var(--accent-dark);margin-left:.5rem}
+  .tag.blue{background:#E7F0F9;color:var(--blue)}
+  .tag.green{background:#E6F3EC;color:var(--ok)}
+  .pill{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.9rem 1.1rem;font-size:1.05rem}
+  .footer{position:fixed;bottom:1.4rem;left:0;right:0;display:flex;justify-content:space-between;
+    align-items:center;padding:0 2rem;font-size:.85rem;color:var(--muted);pointer-events:none}
+  .dot{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;
+    display:inline-flex;align-items:center;justify-content:center;cursor:pointer;pointer-events:auto;
+    font-size:1.1rem;color:var(--ink);user-select:none}
+  .nav{display:flex;gap:.5rem;pointer-events:auto}
+  .progress{position:fixed;top:0;left:0;height:4px;background:var(--accent);transition:width .35s ease;z-index:10}
+  .logo{display:flex;align-items:center;gap:.6rem;font-weight:800;font-size:1.05rem}
+  .logo .mk{width:26px;height:26px;border-radius:7px;background:var(--accent);display:inline-block;
+    position:relative}
+  .logo .mk::after{content:"✦";position:absolute;inset:0;color:#fff;display:flex;align-items:center;justify-content:center;font-size:.95rem}
+  .big-list{margin-top:.4rem}
+  .hl{color:var(--accent-dark);font-weight:700}
+  .quote{font-size:1.7rem;line-height:1.5;font-weight:700;max-width:24ch}
+  .note{background:var(--soft);border-left:4px solid var(--accent);padding:1rem 1.2rem;border-radius:0 12px 12px 0;font-size:1.05rem;color:#4A473F;margin-top:1.2rem}
+  .case-meta{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
+  @media (max-width:820px){
+    h1{font-size:2.3rem} h2{font-size:1.7rem} .slide{padding:5vh 6vw}
+    .grid.cols-3,.grid.cols-4,.vs{grid-template-columns:1fr}
+    .grid.cols-2{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div id="deck">
+
+  <!-- 1 -->
+  <section class="slide active center">
+    <div class="logo"><span class="mk"></span> Claude Cowork</div>
+    <div style="height:3vh"></div>
+    <div class="kicker">社内研修資料 ／ はじめてのCowork</div>
+    <h1>Claude Cowork とは？<br>何ができるのか</h1>
+    <p class="lead" style="margin-top:1.4rem">
+      AIに「お願い」するだけで、調べもの・書類づくり・面倒な手続きまで
+      パソコン上で<strong>最後までやり切ってくれる</strong>新しい働き方。
+    </p>
+    <p class="muted" style="margin-top:1.6rem">実例：大田区の粗大ごみ申請を、写真1枚から自動で完了させた話つき</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide">
+    <div class="kicker">01 ／ 一言でいうと</div>
+    <h2>「指示する人」から「成果物を受け取る人」へ</h2>
+    <p class="lead">
+      Claude Cowork は、Anthropic（アンソロピック）が作った
+      <span class="hl">知的作業のためのAIエージェント</span>です。
+      チャットのように一問一答するのではなく、
+      <strong>ゴールを伝えるだけ</strong>で、パソコン・ファイル・アプリを横断して
+      多段階の作業を自分で進め、<strong>完成品を返してくれます</strong>。
+    </p>
+    <div class="note">
+      公式の言葉では「これはチャットアシスタントではない（It is not a chat assistant）」。
+      会話の相手ではなく、<strong>仕事を任せる相手</strong>です。
+    </div>
+    <p class="muted" style="margin-top:1.2rem">有料プランの Claude デスクトップアプリで利用できます。専門知識は不要です。</p>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide">
+    <div class="kicker">02 ／ チャットとの違い</div>
+    <h2>普通のAIチャットと何が違う？</h2>
+    <div class="vs">
+      <div class="card">
+        <h3>💬 これまでのAIチャット</h3>
+        <ul>
+          <li>作業を自分で小さな指示に分解して、何度も聞く必要がある</li>
+          <li>答えや「やり方」は教えてくれる</li>
+          <li>実際の操作・ファイル作成は<strong>自分でやる</strong></li>
+        </ul>
+      </div>
+      <div class="card b">
+        <h3>🚀 Claude Cowork</h3>
+        <ul>
+          <li>ゴールを1つ伝えれば、<strong>段取りはお任せ</strong></li>
+          <li>あなたのフォルダを読み書きし、<strong>本当に作業を完了</strong></li>
+          <li>調べる→作る→手続きする、まで一気通貫</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note">得意なのは「手間がかかる・繰り返しが多い」作業。後回しにしがちな雑務こそ任せどき。</div>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide">
+    <div class="kicker">03 ／ できること</div>
+    <h2>代表的な使い道</h2>
+    <div class="grid cols-2">
+      <div class="card"><h3><span class="ico">🗂️</span>ファイルの整理・管理</h3>
+        <p>散らかったフォルダを、名前変更・分類・重複削除。必要なものを探し出す。</p></div>
+      <div class="card"><h3><span class="ico">📝</span>資料・ドキュメント作成</h3>
+        <p>素材ファイルを渡せば、構成された下書きを作成。Word・PPT・Excel・PDFで出力。</p></div>
+      <div class="card"><h3><span class="ico">🔎</span>リサーチの要約</h3>
+        <p>複数の資料やWebから、要点だけを抜き出して読みやすくまとめる。</p></div>
+      <div class="card"><h3><span class="ico">📊</span>非定型データの抽出</h3>
+        <p>契約書・報告書・記録から、必要な情報を構造化して取り出す。</p></div>
+    </div>
+    <p class="muted" style="margin-top:1.2rem">対象：書類・データ・ファイルを毎日扱う人すべて（事務・企画・営業・法務・経理 など）</p>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide">
+    <div class="kicker">04 ／ 道具立て</div>
+    <h2>Coworkが使える「道具」</h2>
+    <div class="grid cols-3">
+      <div class="card"><h3>📁 ファイル操作</h3><p>許可したフォルダを読み・書き・編集。成果物をその場に保存。</p></div>
+      <div class="card"><h3>🔌 コネクタ（連携）</h3><p>Gmail・Googleカレンダー・Slack・Drive など外部サービスと接続。</p></div>
+      <div class="card"><h3>🧩 スキル</h3><p>Word/Excel/PowerPoint/PDF を高品質に作る専用ノウハウ。</p></div>
+      <div class="card"><h3>🌐 ブラウザ操作</h3><p>Webフォーム入力や申請など、画面操作を代行（Claude in Chrome）。</p></div>
+      <div class="card"><h3>⏰ 定期実行</h3><p>「毎朝」「毎週」など、決まった時刻に自動で作業を実行。</p></div>
+      <div class="card"><h3>💻 サンドボックス</h3><p>安全な仮想環境で計算・データ処理・コード実行も可能。</p></div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide">
+    <div class="kicker">05 ／ 安全のしくみ</div>
+    <h2>勝手に進めない。人が最終判断</h2>
+    <ul class="clean">
+      <li><span class="num">1</span><div><strong>計画を見せて承認を待つ。</strong> 作業前に「何をするか」を提示。</div></li>
+      <li><span class="num">2</span><div><strong>アクセス範囲はあなたが選ぶ。</strong> どのフォルダ・どの連携を使うか許可制。</div></li>
+      <li><span class="num">3</span><div><strong>重要な操作の前に確認。</strong> 送信・申込・購入・削除などは必ず確認をとる。</div></li>
+      <li><span class="num">4</span><div><strong>やらないこと。</strong> パスワード入力・送金・権限変更などは代行しない。</div></li>
+    </ul>
+    <div class="note">「完了はするが、結果に責任の伴う判断は利用者に残す」——これがCoworkの設計思想です。</div>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide center">
+    <div class="badge">実例 CASE STUDY</div>
+    <h1>写真1枚から、<br>粗大ごみ申請を自動で完了</h1>
+    <p class="lead" style="margin-top:1.4rem">
+      「大田区の粗大ごみを申請したい。写真を撮って大きさを伝えるので、
+      申請とGoogleカレンダー登録までやって」——この一言から始まりました。
+    </p>
+    <div class="case-meta">
+      <span class="pill">📷 入力：クッションの写真＋「約100cm」</span>
+      <span class="pill">✅ 結果：申請完了＋6/22収集をカレンダー登録</span>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide">
+    <div class="kicker">実例 ／ 進めかた</div>
+    <h2>Coworkがやったこと</h2>
+    <div class="flow">
+      <div class="step"><span class="num">1</span><div><div class="t">写真から品目と料金を判定 <span class="tag">調査</span></div><div class="d">画像を確認し「ビーズクッション（長辺60cm以上）」と特定。区の料金表で手数料300円＝B券1枚と算出。</div></div></div>
+      <div class="step"><span class="num">2</span><div><div class="t">申請ページをブラウザで操作 <span class="tag blue">ブラウザ</span></div><div class="d">大田区の受付サイトを開き、氏名・住所・電話を自動入力。</div></div></div>
+      <div class="step"><span class="num">3</span><div><div class="t">確認メールを処理 <span class="tag green">Gmail連携</span></div><div class="d">区から届いた確認メールのURLを開き、本フォームへ。</div></div></div>
+      <div class="step"><span class="num">4</span><div><div class="t">最短の収集日を選択 <span class="tag blue">ブラウザ</span></div><div class="d">空き日カレンダーから最短の6/22（月）を選択。</div></div></div>
+      <div class="step"><span class="num">5</span><div><div class="t">本人確認のうえ申込確定 <span class="tag">承認</span></div><div class="d">最終内容を提示し「押して」の指示を受けてから送信。</div></div></div>
+      <div class="step"><span class="num">6</span><div><div class="t">カレンダーに登録 <span class="tag green">Googleカレンダー</span></div><div class="d">6/22の予定を作成。前日・当日朝にリマインド付き（券購入・二重袋の注意も記載）。</div></div></div>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section class="slide">
+    <div class="kicker">実例 ／ ここがポイント</div>
+    <h2>この事例が示すこと</h2>
+    <div class="grid cols-3">
+      <div class="card"><h3>👀 画像を理解</h3><p>写真を見て品目を判断。人が品目名を調べる手間が不要に。</p></div>
+      <div class="card"><h3>🔗 複数ツール横断</h3><p>ブラウザ・Gmail・カレンダーをまたいで1つの仕事を完了。</p></div>
+      <div class="card"><h3>🙋 要所で確認</h3><p>最終送信の前に必ず本人にOKを確認。暴走しない。</p></div>
+      <div class="card"><h3>🔁 テンプレ化</h3><p>固定情報を保存し、次回は写真を送るだけで再実行できる。</p></div>
+      <div class="card"><h3>⏱️ 時短</h3><p>サイトの行き来・入力・日程調整・登録を一気に肩代わり。</p></div>
+      <div class="card"><h3>📅 やり忘れ防止</h3><p>収集日と準備をカレンダーに自動化。当日慌てない。</p></div>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section class="slide">
+    <div class="kicker">06 ／ 仕事への応用</div>
+    <h2>同じ要領で、業務にも</h2>
+    <ul class="clean">
+      <li><span class="num">A</span><div>請求書PDFの束から金額・期日を抽出して<strong>一覧表（Excel）化</strong></div></li>
+      <li><span class="num">B</span><div>複数の議事録・資料を読んで<strong>会議用サマリー資料</strong>を作成</div></li>
+      <li><span class="num">C</span><div>共有フォルダを整理し、<strong>命名規則どおりに自動仕分け</strong></div></li>
+      <li><span class="num">D</span><div>Web上の申請・登録フォームの<strong>入力代行</strong>（最終送信は人が承認）</div></li>
+      <li><span class="num">E</span><div><strong>毎朝決まった時刻</strong>にニュースや受信メールを要約して通知</div></li>
+    </ul>
+  </section>
+
+  <!-- 11 -->
+  <section class="slide">
+    <div class="kicker">07 ／ はじめ方</div>
+    <h2>使い始める3ステップ</h2>
+    <div class="flow">
+      <div class="step"><span class="num">1</span><div><div class="t">Claude デスクトップアプリを開く</div><div class="d">有料プランで Cowork が利用可能（macOS／Windows）。</div></div></div>
+      <div class="step"><span class="num">2</span><div><div class="t">作業フォルダ・連携を選ぶ</div><div class="d">触ってよいフォルダや、Gmail・カレンダーなどの接続を許可。</div></div></div>
+      <div class="step"><span class="num">3</span><div><div class="t">ゴールを伝える</div><div class="d">「〜を〜して」と日本語で頼むだけ。あとは計画を確認して進める。</div></div></div>
+    </div>
+    <div class="note">
+      コツ：①ゴールを具体的に ②使ってよいファイル/ツールを示す
+      ③重要操作は「確認してから」と添える ④よくやる作業はテンプレ化。
+    </div>
+  </section>
+
+  <!-- 12 -->
+  <section class="slide center">
+    <div class="logo"><span class="mk"></span> Claude Cowork</div>
+    <div style="height:2vh"></div>
+    <h1>まずは小さな雑務を<br>1つ任せてみよう</h1>
+    <p class="lead" style="margin-top:1.4rem">
+      「面倒・繰り返し・時間がかかる」作業ほど効果大。
+      今日の粗大ごみ申請のように、<strong>写真や資料を渡してゴールを言うだけ</strong>です。
+    </p>
+    <p class="muted" style="margin-top:2rem">
+      出典：Anthropic公式（claude.com/product/cowork ／ anthropic.com/product/claude-cowork）<br>
+      ※Coworkはリサーチプレビュー段階の機能です。仕様は変わる場合があります。
+    </p>
+  </section>
+
+</div>
+
+<div class="footer">
+  <div class="nav">
+    <span class="dot" onclick="go(-1)">‹</span>
+    <span class="dot" onclick="go(1)">›</span>
+  </div>
+  <div><span id="counter">1 / 12</span> ・ ← → キーでも移動</div>
+</div>
+
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  let i=0;
+  function render(){
+    slides.forEach((s,n)=>s.classList.toggle('active',n===i));
+    document.getElementById('counter').textContent=(i+1)+' / '+slides.length;
+    document.getElementById('progress').style.width=((i+1)/slides.length*100)+'%';
+  }
+  function go(d){ i=Math.min(slides.length-1,Math.max(0,i+d)); render(); }
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key===' ') go(1);
+    if(e.key==='ArrowLeft') go(-1);
+    if(e.key==='Home'){i=0;render()}
+    if(e.key==='End'){i=slides.length-1;render()}
+  });
+  render();
+</script>
+</body>
+</html>
